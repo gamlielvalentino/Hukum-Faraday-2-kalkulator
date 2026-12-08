@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Kalkulator hukum Faraday II: bandingkan massa dua zat yang dialiri muatan listrik yang sama.">
+<title>Kalkulator Hukum Faraday II</title>
+<style>
+:root{--bg:#eef4f5;--card:#fff;--ink:#0f2a33;--muted:#587480;--line:#cfdde1;--accent:#12798a;--accent-ink:#fff;--cu:#c8763a;--out:#e4f3f5;--err:#c92a2a}
+@media(prefers-color-scheme:dark){:root{--bg:#0a181d;--card:#11242b;--ink:#e3f1f4;--muted:#8aa7b1;--line:#25404a;--accent:#4cc3d3;--accent-ink:#06222a;--cu:#e0904f;--out:#173038;--err:#ff8787}}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Trebuchet MS","Segoe UI",system-ui,sans-serif;padding:16px}
+main{max-width:520px;margin:0 auto}
+h1{font-size:1.5rem;line-height:1.2;margin:8px 0 4px;text-align:center}
+.sub{margin:0 0 12px;color:var(--muted);font-size:.92rem;text-align:center}
+h2{font-size:1rem;margin:0 0 2px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-top:14px}
+label{display:block;font-size:.85rem;color:var(--muted);margin:12px 0 4px}
+input,select{width:100%;padding:11px;font:inherit;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+input:focus-visible,select:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.row{display:flex;gap:8px}.row>:first-child{flex:2}.row>:last-child{flex:1}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--bg);padding:4px;border-radius:10px;border:1px solid var(--line)}
+.tabs button{padding:9px;border:0;border-radius:7px;background:transparent;color:var(--muted);font:inherit;font-weight:600;cursor:pointer}
+.tabs button[aria-pressed=true]{background:var(--accent);color:var(--accent-ink)}
+.rx{margin:8px 0 0;font-size:.9rem;color:var(--cu);min-height:1.4em}
+.go{width:100%;margin-top:18px;padding:13px;font:inherit;font-weight:700;font-size:1.05rem;border:0;border-radius:10px;background:var(--accent);color:var(--accent-ink);cursor:pointer}
+.ghost{width:100%;margin-top:14px;padding:10px;font:inherit;border:1px solid var(--line);border-radius:10px;background:transparent;color:var(--ink);cursor:pointer}
+#err{margin:10px 0 0;color:var(--err);font-size:.9rem}
+.big{font-size:2rem;font-weight:700;line-height:1.2;margin:0;font-variant-numeric:tabular-nums}
+.lbl{margin:0 0 12px;color:var(--muted);font-size:.85rem}
+dl{margin:0;background:var(--out);border-radius:10px;padding:6px 14px}
+dl div{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}
+dl div:last-child{border:0}
+dt{color:var(--muted);font-size:.88rem}dd{margin:0;font-weight:600;text-align:right;font-variant-numeric:tabular-nums}
+details{margin-top:14px}summary{cursor:pointer;font-weight:600}
+ol{padding-left:20px;font-size:.9rem;color:var(--muted)}li{margin:6px 0;overflow-wrap:anywhere}
+footer{text-align:center;color:var(--muted);font-size:.8rem;margin:16px 0}
+</style>
+</head>
+<body>
+<main>
+  <h1>Kalkulator Hukum Faraday II</h1>
+  <p class="sub">Dua sel disusun seri, muatan listriknya sama.</p>
+
+  <section class="card">
+    <div class="tabs" role="group" aria-label="Yang ingin dihitung">
+      <button type="button" data-mode="massa" aria-pressed="true">Cari massa B</button>
+      <button type="button" data-mode="ar" aria-pressed="false">Cari Ar B</button>
+    </div>
+
+    <h2 style="margin-top:16px">Zat A (diketahui)</h2>
+    <label for="zA">Pilih zat</label>
+    <select id="zA"><option value="">Isi manual</option></select>
+    <p class="rx" id="rxA"></p>
+    <div class="grid2">
+      <div><label for="arA">Ar A</label><input id="arA" type="number" step="any" min="0" inputmode="decimal"></div>
+      <div><label for="nA">Elektron (n) A</label><input id="nA" type="number" step="1" min="1" inputmode="numeric"></div>
+    </div>
+    <label for="mA">Massa A</label>
+    <div class="row"><input id="mA" type="number" step="any" min="0" inputmode="decimal">
+    <select id="uA" aria-label="Satuan massa A"><option value="1">gram</option><option value="0.001">mg</option><option value="1000">kg</option></select></div>
+  </section>
+
+  <section class="card">
+    <h2>Zat B</h2>
+    <label for="zB">Pilih zat</label>
+    <select id="zB"><option value="">Isi manual</option></select>
+    <p class="rx" id="rxB"></p>
+    <div class="grid2">
+      <div id="gArB"><label for="arB">Ar B</label><input id="arB" type="number" step="any" min="0" inputmode="decimal"></div>
+      <div><label for="nB">Elektron (n) B</label><input id="nB" type="number" step="1" min="1" inputmode="numeric"></div>
+    </div>
+    <div id="gmB" hidden>
+      <label for="mB">Massa B</label>
+      <div class="row"><input id="mB" type="number" step="any" min="0" inputmode="decimal">
+      <select id="uB" aria-label="Satuan massa B"><option value="1">gram</option><option value="0.001">mg</option><option value="1000">kg</option></select></div>
+    </div>
+    <button type="button" id="hitung" class="go">Hitung</button>
+    <p id="err" role="alert"></p>
+  </section>
+
+  <section class="card" id="hasil" hidden>
+    <p class="big" id="big"></p>
+    <p class="lbl" id="bigl"></p>
+    <dl id="rows"></dl>
+    <details><summary>Lihat langkah pengerjaan</summary><ol id="steps"></ol></details>
+    <button type="button" id="salin" class="ghost">Salin hasil</button>
+  </section>
+
+  <footer>m₁ : m₂ = (Ar₁ ÷ n₁) : (Ar₂ ÷ n₂). F = 96.500 C/mol.</footer>
+</main>
+
+<script>
+const F = 96500;
+const ZAT = [
+  {n:'Tembaga',s:'Cu',mr:63.5,e:2,rx:'Cu²⁺ + 2e⁻ → Cu'},
+  {n:'Perak',s:'Ag',mr:108,e:1,rx:'Ag⁺ + e⁻ → Ag'},
+  {n:'Emas',s:'Au',mr:197,e:3,rx:'Au³⁺ + 3e⁻ → Au'},
+  {n:'Aluminium',s:'Al',mr:27,e:3,rx:'Al³⁺ + 3e⁻ → Al'},
+  {n:'Seng',s:'Zn',mr:65.4,e:2,rx:'Zn²⁺ + 2e⁻ → Zn'},
+  {n:'Nikel',s:'Ni',mr:58.7,e:2,rx:'Ni²⁺ + 2e⁻ → Ni'},
+  {n:'Kromium',s:'Cr',mr:52,e:3,rx:'Cr³⁺ + 3e⁻ → Cr'},
+  {n:'Timah',s:'Sn',mr:118.7,e:2,rx:'Sn²⁺ + 2e⁻ → Sn'},
+  {n:'Timbal',s:'Pb',mr:207,e:2,rx:'Pb²⁺ + 2e⁻ → Pb'},
+  {n:'Natrium (lelehan)',s:'Na',mr:23,e:1,rx:'Na⁺ + e⁻ → Na'}
+];
+const $ = id => document.getElementById(id);
+const fmt = x => x.toLocaleString('id-ID', {maximumSignificantDigits: 4});
+let mode = 'massa', ringkas = '';
+
+function pasang(sel, ar, n, rx) {
+  ZAT.forEach((z, i) => {
+    const o = document.createElement('option');
+    o.value = i; o.textContent = z.n + ' (' + z.s + ')';
+    $(sel).appendChild(o);
+  });
+  $(sel).addEventListener('change', e => {
+    const z = ZAT[e.target.value];
+    if (!z) { $(rx).textContent = ''; return; }
+    $(ar).value = z.mr; $(n).value = z.e; $(rx).textContent = z.rx;
+  });
+  [ar, n].forEach(id => $(id).addEventListener('input', () => { $(sel).value = ''; $(rx).textContent = ''; }));
+}
+pasang('zA', 'arA', 'nA', 'rxA');
+pasang('zB', 'arB', 'nB', 'rxB');
+
+document.querySelectorAll('[data-mode]').forEach(b => b.addEventListener('click', () => {
+  mode = b.dataset.mode;
+  document.querySelectorAll('[data-mode]').forEach(x => x.setAttribute('aria-pressed', x === b));
+  $('gArB').hidden = mode === 'ar';
+  $('gmB').hidden = mode === 'massa';
+  $('hasil').hidden = true; $('err').textContent = '';
+}));
+document.querySelectorAll('input').forEach(i => i.addEventListener('keydown', e => { if (e.key === 'Enter') hitung(); }));
+$('hitung').addEventListener('click', hitung);
+
+function hitung() {
+  const arA = +$('arA').value, nA = +$('nA').value, mA = +$('mA').value * +$('uA').value;
+  const arB = +$('arB').value, nB = +$('nB').value, mB = +$('mB').value * +$('uB').value;
+  const perlu = [arA, nA, mA, nB];
+  perlu.push(mode === 'massa' ? arB : mB);
+  if (perlu.some(x => !(x > 0))) {
+    $('hasil').hidden = true;
+    $('err').textContent = 'Isi semua kolom yang tampil dengan angka lebih dari 0.';
+    return;
+  }
+  $('err').textContent = '';
+
+  const eA = arA / nA;
+  const mole = mA / eA;
+  const Q = mole * F;
+  let eB, hasilB, langkah, besar, label;
+
+  if (mode === 'massa') {
+    eB = arB / nB;
+    hasilB = mA * eB / eA;
+    langkah = [
+      `Massa ekuivalen A = Ar ÷ n = ${fmt(arA)} ÷ ${fmt(nA)} = ${fmt(eA)}`,
+      `Massa ekuivalen B = Ar ÷ n = ${fmt(arB)} ÷ ${fmt(nB)} = ${fmt(eB)}`,
+      `mA : mB = eA : eB, maka mB = mA × eB ÷ eA`,
+      `mB = ${fmt(mA)} × ${fmt(eB)} ÷ ${fmt(eA)} = ${fmt(hasilB)} g`
+    ];
+    besar = hasilB < 1 ? `${fmt(hasilB)} gram (${fmt(hasilB * 1000)} mg)` : fmt(hasilB) + ' gram';
+    label = 'Massa zat B';
+  } else {
+    eB = eA * mB / mA;
+    hasilB = eB * nB;
+    langkah = [
+      `Massa ekuivalen A = Ar ÷ n = ${fmt(arA)} ÷ ${fmt(nA)} = ${fmt(eA)}`,
+      `mA : mB = eA : eB, maka eB = eA × mB ÷ mA`,
+      `eB = ${fmt(eA)} × ${fmt(mB)} ÷ ${fmt(mA)} = ${fmt(eB)}`,
+      `Ar B = eB × n = ${fmt(eB)} × ${fmt(nB)} = ${fmt(hasilB)}`
+    ];
+    besar = fmt(hasilB);
+    label = 'Massa atom relatif (Ar) zat B';
+  }
+
+  const mBhit = mode === 'massa' ? hasilB : mB;
+  const baris = [
+    ['Massa ekuivalen A', fmt(eA)],
+    ['Massa ekuivalen B', fmt(eB)],
+    ['Perbandingan mA : mB', fmt(mA / mBhit) + ' : 1'],
+    ['Mol elektron (sama untuk A dan B)', fmt(mole) + ' mol'],
+    ['Muatan listrik (Q)', fmt(Q) + ' C']
+  ];
+  langkah.push(`mol e⁻ = mA ÷ eA = ${fmt(mA)} ÷ ${fmt(eA)} = ${fmt(mole)} mol, Q = mol e⁻ × F = ${fmt(Q)} C`);
+
+  $('big').textContent = besar;
+  $('bigl').textContent = label;
+  $('rows').innerHTML = baris.map(r => `<div><dt>${r[0]}</dt><dd>${r[1]}</dd></div>`).join('');
+  $('steps').innerHTML = langkah.map(s => `<li>${s}</li>`).join('');
+  $('hasil').hidden = false;
+  ringkas = `${label}: ${besar}\n` + baris.map(r => `${r[0]}: ${r[1]}`).join('\n');
+  $('hasil').scrollIntoView({behavior: 'smooth', block: 'nearest'});
+}
+
+$('salin').addEventListener('click', async () => {
+  try {
+    await navigator.clipboard.writeText(ringkas);
+    $('salin').textContent = 'Tersalin';
+    setTimeout(() => $('salin').textContent = 'Salin hasil', 1500);
+  } catch (e) { $('salin').textContent = 'Gagal menyalin'; }
+});
+</script>
+</body>
+</html>
